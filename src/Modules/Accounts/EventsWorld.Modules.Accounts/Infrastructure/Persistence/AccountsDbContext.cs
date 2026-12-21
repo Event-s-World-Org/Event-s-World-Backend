@@ -1,3 +1,4 @@
+using EventsWorld.Modules.Accounts.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace EventsWorld.Modules.Accounts.Infrastructure.Persistence;
@@ -6,6 +7,8 @@ namespace EventsWorld.Modules.Accounts.Infrastructure.Persistence;
 internal sealed class AccountsDbContext(DbContextOptions<AccountsDbContext> options) : DbContext(options)
 {
     internal const string Schema = "accounts";
+
+    public DbSet<User> Users => Set<User>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

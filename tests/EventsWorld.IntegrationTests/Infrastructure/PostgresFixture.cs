@@ -39,7 +39,9 @@ public sealed class PostgresFixture : IAsyncLifetime
 
         Api = new ApiFactory()
             .WithSetting($"ConnectionStrings:{ConnectionStringNames.Database}", AppConnectionString)
-            .WithSetting($"ConnectionStrings:{ConnectionStringNames.Migrations}", MigratorConnectionString);
+            .WithSetting($"ConnectionStrings:{ConnectionStringNames.Migrations}", MigratorConnectionString)
+            // Read the role and status on every request, so suspension tests need no waiting.
+            .WithSetting("Auth:UserAccessCacheSeconds", "0");
 
         await Api.Services.MigrateModuleDatabasesAsync(MigratorConnectionString);
     }

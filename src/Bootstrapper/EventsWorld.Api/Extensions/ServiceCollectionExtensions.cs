@@ -1,4 +1,5 @@
 using System.Reflection;
+using EventsWorld.Api.Auth;
 using EventsWorld.Api.Errors;
 using EventsWorld.Api.Health;
 using EventsWorld.Api.Middleware;
@@ -38,6 +39,7 @@ public static class ServiceCollectionExtensions
             options.IncludeSubDomains = true;
         });
         services.AddApiRateLimiting(configuration);
+        services.AddApiAuth(configuration);
         services.AddApiHealthChecks();
 
         // Traces and metrics are collected now; the exporter is configured later (NFR-06, [Next]).
@@ -74,13 +76,18 @@ public static class ServiceCollectionExtensions
 
         if (app.Environment.IsDevelopment())
         {
-            app.MapOpenApi();
-            app.MapScalarApiReference(options => options.WithTitle("Event's World API"));
+            app.MapOpenApi().AllowAnonymous();
+            app.MapScalarApiReference(options => options.WithTitle("Event's World API")).AllowAnonymous();
         }
 
         app.UseCors(NetworkExtensions.CorsPolicyName);
         app.UseRateLimiter();
+        app.UseAuthentication();
+        app.UseAuthorization();
         app.MapApiHealthChecks();
+
+        // Unknown routes answer 404 (not 401 from the fallback policy), as ProblemDetails.
+        app.MapFallback(() => TypedResults.NotFound()).AllowAnonymous().ExcludeFromDescription();
 
         return app;
     }
