@@ -1,5 +1,6 @@
 using EventsWorld.Modules.Files.Application;
 using EventsWorld.Modules.Files.Contracts;
+using EventsWorld.Modules.Files.Infrastructure.Jobs;
 using EventsWorld.Modules.Files.Infrastructure.Persistence;
 using EventsWorld.Modules.Files.Infrastructure.Storage;
 using EventsWorld.Shared.Infrastructure.Persistence;
@@ -37,6 +38,15 @@ public static class FilesModule
 
         services.AddScoped<IFileStore, FileStore>();
         services.AddScoped<IFilesModule, FilesService>();
+
+        services.AddSingleton<FilesRetentionJob>();
+        services.AddHostedService(sp => sp.GetRequiredService<FilesRetentionJob>());
+
+        services.AddHealthChecks()
+            .AddCheck<R2HealthCheck>(
+                R2HealthCheck.CheckName,
+                tags: [R2HealthCheck.ReadyTag],
+                timeout: TimeSpan.FromSeconds(5));
 
         return services;
     }
