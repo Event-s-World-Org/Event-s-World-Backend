@@ -96,6 +96,10 @@ Set these in each environment (environment variables use `__`, e.g. `Cors__Allow
 | `Cors:AllowedOrigins` | none (`http://localhost:4200` in development) | The frontend origins of the environment. Without them, browsers cannot call the API. |
 | `ForwardedHeaders:KnownProxies` / `ForwardedHeaders:KnownNetworks` | none | The IPs (or CIDR ranges) of the hosting proxy. Without them, every client shares the proxy's IP and therefore the same rate limit. |
 | `RateLimiting:AnonymousPermitLimit` / `RateLimiting:AnonymousWindowSeconds` | 60 requests / 60 s | The per-IP limit on `/api/v1/public` and `/api/v1/participant`. Exceeding it returns 429 with `Retry-After`. |
+| `Auth:Supabase:Url` | none (required outside development) | The Supabase project URL (`https://<project-ref>.supabase.co`). User tokens are validated with its public keys (`/auth/v1/.well-known/jwks.json`), so the project must use an **asymmetric** JWT signing key (ECC or RSA, *Project Settings → JWT Keys*). |
+| `Auth:Participant:SigningKeys` | none *(secret, required outside development)* | Base64 keys of at least 32 bytes (`openssl rand -base64 32`) that sign participant tokens. The first one signs; all of them validate. To rotate, put the new key first, keep the old one second for 30 minutes, then remove it. In development a random key is used when none is set. |
+| `Auth:Participant:LifetimeMinutes` | `30` | How long a participant token is valid. |
+| `Auth:UserAccessCacheSeconds` | `5` s | How long each API instance reuses a user's global role and status before reading the database again. A suspension or role change applies within this time. |
 | `Serilog:MinimumLevel` | `Information` (`Warning` for ASP.NET Core and EF Core) | The log levels. |
 | `Resend:Provider` | `Resend` (`Smtp` in development) | `Resend` in staging and production; `Smtp` (Mailpit) or `Development` (in-memory log) in local development only. |
 | `Resend:ApiKey` | none *(secret)* | The Resend API key (`re_...`), passed as a user secret or environment variable (`Resend__ApiKey`). Required on startup when `Resend:Provider` is `Resend`. |
@@ -126,6 +130,22 @@ Set these in each environment (environment variables use `__`, e.g. `Cors__Allow
 3. Validate the request shape with a FluentValidation `AbstractValidator<T>` in the module and `.WithRequestValidation<T>()` on the endpoint. Validators are registered automatically.
 4. Return business errors with `result.ToProblem()` or `error.ToProblem()`. The response is a ProblemDetails with the error `code`, the HTTP status of its `ErrorType` and a `correlationId`.
 5. Mark properties that hold personal data with `[SensitiveData]` when their name does not reveal it (names containing `Email`, `Token`, `Password`, `Phone`, `FullName`, `Document`… are already redacted from logs).
+
+### Who can call an endpoint
+
+Every endpoint requires a signed-in user with an active account unless its group says otherwise. A suspended account gets 403 with the code `accounts.suspended`.
+
+| Group | Who | Notes |
+|---|---|---|
+| `Public` | Anyone | Rate limited per IP. |
+| `Participant` | A participant token | Take the registration from `User.GetParticipantRegistrationId()`, never from the route or the body. The personal-link exchange endpoint adds `.AllowAnonymous()`. |
+| `Me`, `V1` | Any signed-in user | Inject `ICurrentUser` (Accounts contracts) for the user id, the `EmailVerified` flag and `GetAccessAsync()` (global role and status). A user without a profile is still let in, so the sign-up flow works. |
+| `Event` (`/events/{eventId}`) | Members of that event | Add `.RequireEventRole(EventRole.Organizer)` when a lower role is not enough. Pass `allowSuperAdminRead: true` to let a Super Admin read (GET only). Non-members get 403 whether or not the event exists. |
+| `Admin` | Super Admin | |
+
+Anonymous endpoints are listed in `AnonymousEndpointsTests`. Adding `.AllowAnonymous()` anywhere else makes that test fail until the new endpoint is added to the list, so it shows up in code review.
+
+The participant token comes from `IParticipantTokenIssuer.Issue(registrationId)` (Shared infrastructure).
 
 ---
 
@@ -215,8 +235,9 @@ dotnet test EventsWorld.slnx --no-build
 ### Test Suites
 * **`EventsWorld.ArchitectureTests`**: Enforces module isolation, `Domain` purity, the layer dependency rule, `internal` type visibility, and module registration in `Program.cs` using `NetArchTest.Rules`.
 * **`EventsWorld.UnitTests`**: Covers `Shared.Kernel` building blocks (`Result`, `Error`, `Money`, `Entity`, `AggregateRoot`), log masking and the error-to-status mapping.
-* **`EventsWorld.IntegrationTests`**: Boots the full application host in memory (`ApiFactory`, which adds test-only endpoints under `/api/v1/public/test`) and checks:
+* **`EventsWorld.IntegrationTests`**: Boots the full application host in memory (`ApiFactory`, which adds test-only endpoints under `/test` in each route group) and checks:
   * the request pipeline: ProblemDetails, validation, rate limiting, CORS, security headers, correlation IDs, OpenAPI and Scalar, and that the real Serilog output never contains emails, tokens or personal data;
+  * authentication and authorization with a local signing key and a fake JWKS (no Supabase needed): 401 without a valid token, participant tokens limited to their registration, event roles, Super Admin, suspended accounts, and the list of anonymous endpoints;
   * the database setup against a real PostgreSQL 17 started with Testcontainers: schemas, history tables, extensions, the `anon`/`authenticated` lockout, `ew_app` without DDL, the pooler settings and `/health/ready`. **Docker must be running.**
 
 ---
