@@ -35,6 +35,10 @@
     <PackageVersion Include="Scriban" Version="7.6.1" />
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
   </ItemGroup>
+    
+  <ItemGroup Label="Files">
+      <PackageVersion Include="AWSSDK.S3" Version="4.0.24.2" />
+  </ItemGroup>
 
   <ItemGroup Label="Tests">
     <PackageVersion Include="coverlet.collector" Version="6.0.4" />

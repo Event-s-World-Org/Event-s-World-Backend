@@ -1,3 +1,4 @@
+using EventsWorld.Modules.Files.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace EventsWorld.Modules.Files.Infrastructure.Persistence;
@@ -6,6 +7,8 @@ namespace EventsWorld.Modules.Files.Infrastructure.Persistence;
 internal sealed class FilesDbContext(DbContextOptions<FilesDbContext> options) : DbContext(options)
 {
     internal const string Schema = "files";
+
+    public DbSet<StoredFile> StoredFiles => Set<StoredFile>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

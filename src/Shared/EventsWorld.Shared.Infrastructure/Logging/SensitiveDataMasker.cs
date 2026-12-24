@@ -22,6 +22,7 @@ public static partial class SensitiveDataMasker
     [
         "email", "token", "password", "secret", "authorization", "apikey", "cookie",
         "phone", "fullname", "firstname", "lastname", "document", "birth", "address", "answers",
+        "objectkey", "r2key", "accesskey",
     ];
 
     [GeneratedRegex(@"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")]

@@ -47,6 +47,13 @@ public sealed class AuthConfigurationTests
             .WithSetting("Auth:Participant:SigningKeys:1", null)
             .WithSetting("Resend:Provider", "Resend")
             .WithSetting("Resend:ApiKey", "re_test")
+            .WithSetting("Files:R2:Provider", "R2")
+            .WithSetting("Files:R2:ServiceUrl", "https://example.r2.cloudflarestorage.com")
+            .WithSetting("Files:R2:AccessKeyId", "test-access-key")
+            .WithSetting("Files:R2:SecretAccessKey", "test-secret-key")
+            .WithSetting("Files:R2:PublicBucket", "ew-public-test")
+            .WithSetting("Files:R2:PrivateBucket", "ew-private-test")
+            .WithSetting("Files:R2:PublicCdnBaseUrl", "https://cdn.eventsworld.test")
             .WithWebHostBuilder(builder => builder.UseEnvironment("Production"));
 
     private static string Flatten(Exception? exception) =>

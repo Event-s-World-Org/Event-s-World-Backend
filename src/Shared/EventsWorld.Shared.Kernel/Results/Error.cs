@@ -17,11 +17,13 @@ public record Error(string Code, string Description, ErrorType Type = ErrorType.
     public static Error Unauthorized(string code, string description) => new(code, description, ErrorType.Unauthorized);
     public static Error Forbidden(string code, string description) => new(code, description, ErrorType.Forbidden);
     public static Error PreconditionFailed(string code, string description) => new(code, description, ErrorType.PreconditionFailed);
+    public static Error PayloadTooLarge(string code, string description) => new(code, description, ErrorType.PayloadTooLarge);
+    public static Error UnsupportedMediaType(string code, string description) => new(code, description, ErrorType.UnsupportedMediaType);
 }
 
 /// <summary>
-/// Maps to HTTP status codes: 500, 400, 404, 409, 401, 403 and 412 (a stale <c>If-Match</c>
-/// ETag, backend.md §4).
+/// Maps to HTTP status codes: 500, 400, 404, 409, 401, 403, 412 (a stale <c>If-Match</c>
+/// ETag, backend.md §4), 413 and 415.
 /// </summary>
 public enum ErrorType
 {
@@ -31,5 +33,7 @@ public enum ErrorType
     Conflict = 3,
     Unauthorized = 4,
     Forbidden = 5,
-    PreconditionFailed = 6
+    PreconditionFailed = 6,
+    PayloadTooLarge = 7,
+    UnsupportedMediaType = 8
 }
