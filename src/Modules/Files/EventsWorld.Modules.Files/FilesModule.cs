@@ -1,7 +1,11 @@
+using EventsWorld.Modules.Files.Application;
+using EventsWorld.Modules.Files.Contracts;
 using EventsWorld.Modules.Files.Infrastructure.Persistence;
+using EventsWorld.Modules.Files.Infrastructure.Storage;
 using EventsWorld.Shared.Infrastructure.Persistence;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace EventsWorld.Modules.Files;
 
@@ -15,6 +19,24 @@ public static class FilesModule
         ArgumentNullException.ThrowIfNull(configuration);
 
         services.AddModuleDbContext<FilesDbContext>(FilesDbContext.Schema);
+
+        services.AddSingleton<IValidateOptions<R2Options>, R2OptionsValidator>();
+        services.AddOptions<R2Options>()
+            .Bind(configuration.GetSection(R2Options.Section))
+            .ValidateOnStart();
+
+        services.AddSingleton<InMemoryFileStorage>();
+        services.AddSingleton<R2FileStorage>();
+        services.AddSingleton<IFileStorage>(sp =>
+        {
+            var options = sp.GetRequiredService<IOptions<R2Options>>().Value;
+            return string.Equals(options.Provider?.Trim(), "InMemory", StringComparison.OrdinalIgnoreCase)
+                ? sp.GetRequiredService<InMemoryFileStorage>()
+                : sp.GetRequiredService<R2FileStorage>();
+        });
+
+        services.AddScoped<IFileStore, FileStore>();
+        services.AddScoped<IFilesModule, FilesService>();
 
         return services;
     }

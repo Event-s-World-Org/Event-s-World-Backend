@@ -18,6 +18,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     {
         ["Notifications:WorkerEnabled"] = "false",
         ["Resend:Provider"] = "Development",
+        ["Files:R2:Provider"] = "InMemory",
+        ["Files:R2:RetentionJobEnabled"] = "false",
     };
 
     public ApiFactory WithSetting(string key, string? value)
