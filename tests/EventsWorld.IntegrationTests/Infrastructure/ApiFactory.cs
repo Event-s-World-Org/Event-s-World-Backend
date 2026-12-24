@@ -1,3 +1,4 @@
+using EventsWorld.Api.Auth;
 using EventsWorld.Shared.Infrastructure.Api;
 using FluentValidation;
 using Microsoft.AspNetCore.Hosting;
@@ -11,6 +12,7 @@ namespace EventsWorld.IntegrationTests.Infrastructure;
 /// In-memory API host for integration tests (Development environment), with optional configuration
 /// overrides and the test-only endpoints of <see cref="TestEndpoints"/>.
 /// Disables the background outbox worker by default so tests can trigger outbox processing deterministically.
+/// Authentication uses <see cref="TestTokens"/>: a local signing key and a fake JWKS, no real Supabase.
 /// </summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>
 {
@@ -20,6 +22,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         ["Resend:Provider"] = "Development",
         ["Files:R2:Provider"] = "InMemory",
         ["Files:R2:RetentionJobEnabled"] = "false",
+        ["Auth:Supabase:Url"] = TestTokens.SupabaseUrl,
+        ["Auth:Participant:SigningKeys:0"] = TestTokens.ParticipantKey,
+        ["Auth:Participant:SigningKeys:1"] = TestTokens.PreviousParticipantKey,
     };
 
     public ApiFactory WithSetting(string key, string? value)
@@ -42,6 +47,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<IStartupFilter, ClientIpStartupFilter>();
             services.AddSingleton<IApiEndpoints, TestEndpoints>();
             services.AddScoped<IValidator<EchoRequest>, EchoRequestValidator>();
+            services.AddHttpClient(SupabaseAuthOptions.JwksHttpClient)
+                .ConfigurePrimaryHttpMessageHandler(() => new FakeJwksHandler());
         });
     }
 }
