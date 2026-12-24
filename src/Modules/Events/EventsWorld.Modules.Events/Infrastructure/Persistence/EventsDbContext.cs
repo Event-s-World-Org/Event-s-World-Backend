@@ -1,3 +1,4 @@
+using EventsWorld.Modules.Events.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace EventsWorld.Modules.Events.Infrastructure.Persistence;
@@ -6,6 +7,8 @@ namespace EventsWorld.Modules.Events.Infrastructure.Persistence;
 internal sealed class EventsDbContext(DbContextOptions<EventsDbContext> options) : DbContext(options)
 {
     internal const string Schema = "events";
+
+    public DbSet<EventMember> EventMembers => Set<EventMember>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

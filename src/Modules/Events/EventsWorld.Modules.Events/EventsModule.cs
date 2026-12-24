@@ -1,3 +1,5 @@
+using EventsWorld.Modules.Events.Contracts;
+using EventsWorld.Modules.Events.Infrastructure;
 using EventsWorld.Modules.Events.Infrastructure.Persistence;
 using EventsWorld.Shared.Infrastructure.Persistence;
 using Microsoft.Extensions.Configuration;
@@ -15,6 +17,7 @@ public static class EventsModule
         ArgumentNullException.ThrowIfNull(configuration);
 
         services.AddModuleDbContext<EventsDbContext>(EventsDbContext.Schema);
+        services.AddScoped<IEventsModule, EventsModuleService>();
 
         return services;
     }
