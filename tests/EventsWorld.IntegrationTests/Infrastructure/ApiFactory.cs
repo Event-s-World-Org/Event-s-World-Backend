@@ -20,6 +20,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     {
         ["Notifications:WorkerEnabled"] = "false",
         ["Resend:Provider"] = "Development",
+        ["Files:R2:Provider"] = "InMemory",
+        ["Files:R2:RetentionJobEnabled"] = "false",
         ["Auth:Supabase:Url"] = TestTokens.SupabaseUrl,
         ["Auth:Participant:SigningKeys:0"] = TestTokens.ParticipantKey,
         ["Auth:Participant:SigningKeys:1"] = TestTokens.PreviousParticipantKey,

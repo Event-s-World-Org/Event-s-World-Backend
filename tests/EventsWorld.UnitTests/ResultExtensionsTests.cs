@@ -12,6 +12,8 @@ public sealed class ResultExtensionsTests
     [InlineData(ErrorType.NotFound, 404)]
     [InlineData(ErrorType.Conflict, 409)]
     [InlineData(ErrorType.PreconditionFailed, 412)]
+    [InlineData(ErrorType.PayloadTooLarge, 413)]
+    [InlineData(ErrorType.UnsupportedMediaType, 415)]
     [InlineData(ErrorType.Failure, 500)]
     public void StatusCodeFor_MapsEveryErrorType(ErrorType type, int expected)
     {

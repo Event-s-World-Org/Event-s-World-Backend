@@ -10,9 +10,18 @@
   </ItemGroup>
 
   <ItemGroup>
+     <PackageReference Include="AWSSDK.S3" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\EventsWorld.Modules.Files.Contracts\EventsWorld.Modules.Files.Contracts.csproj" />
     <ProjectReference Include="..\..\..\Shared\EventsWorld.Shared.Infrastructure\EventsWorld.Shared.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\Shared\EventsWorld.Shared.Kernel\EventsWorld.Shared.Kernel.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="EventsWorld.UnitTests" />
+    <InternalsVisibleTo Include="EventsWorld.IntegrationTests" />
   </ItemGroup>
 
 </Project>

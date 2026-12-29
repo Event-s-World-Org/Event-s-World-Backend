@@ -1,8 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <RootNamespace>EventsWorld.Modules.Files.Contracts</RootNamespace>
-    <AssemblyName>EventsWorld.Modules.Files.Contracts</AssemblyName>
-  </PropertyGroup>
+    <PropertyGroup>
+        <RootNamespace>EventsWorld.Modules.Files.Contracts</RootNamespace>
+        <AssemblyName>EventsWorld.Modules.Files.Contracts</AssemblyName>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\..\Shared\EventsWorld.Shared.Kernel\EventsWorld.Shared.Kernel.csproj" />
+    </ItemGroup>
 
 </Project>
