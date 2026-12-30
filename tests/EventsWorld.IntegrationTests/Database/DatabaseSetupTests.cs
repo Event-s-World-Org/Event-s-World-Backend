@@ -52,6 +52,18 @@ public sealed class DatabaseSetupTests(PostgresFixture database)
     }
 
     [Fact]
+    public async Task VerificationScript_ReportsEveryCheckAsOk()
+    {
+        var checks = await QueryAsync(
+            database.AdminConnectionString,
+            await File.ReadAllTextAsync(SolutionPaths.File("db", "checks", "verify-database.sql")),
+            reader => (Name: reader.GetString(1), Ok: reader.GetBoolean(4)));
+
+        Assert.NotEmpty(checks);
+        Assert.All(checks, check => Assert.True(check.Ok, check.Name));
+    }
+
+    [Fact]
     public async Task PublicSchema_StaysEmpty()
     {
         var tables = await ScalarAsync<long>(
