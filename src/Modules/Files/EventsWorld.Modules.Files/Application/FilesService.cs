@@ -58,7 +58,8 @@ internal sealed partial class FilesService(
             inspected.ContentType,
             inspected.SizeBytes,
             inspected.Sha256,
-            request.UploaderId,
+            request.UploadedByUserId,
+            request.UploadedByRegistrationId,
             createdAt,
             retainUntil);
 

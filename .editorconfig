@@ -20,3 +20,7 @@ dotnet_sort_system_directives_first = true
 
 # Namespace segments such as "Shared" are VB keywords (CA1716); the solution is C# only.
 dotnet_diagnostic.CA1716.severity = none
+
+[**/Migrations/*.cs]
+# EF Core generates arrays inline for composite indexes.
+dotnet_diagnostic.CA1861.severity = none

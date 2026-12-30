@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace EventsWorld.Shared.Infrastructure.Persistence;
 
-/// <summary>Raw SQL every module needs in its first migration (ADR-0002, database.md §5–6).</summary>
+/// <summary>Raw SQL shared by the module migrations (ADR-0002, database.md §5–6).</summary>
 public static class ModuleSchemaMigrationExtensions
 {
     /// <summary>
@@ -40,6 +40,34 @@ public static class ModuleSchemaMigrationExtensions
             END
             $$;
             """);
+    }
+
+    /// <summary>
+    /// Makes a table append-only: <c>ew_app</c> keeps only <c>SELECT</c> and <c>INSERT</c>, and a
+    /// trigger rejects <c>UPDATE</c>, <c>DELETE</c> and <c>TRUNCATE</c> for every role, including
+    /// the owner. Call it after creating the table.
+    /// </summary>
+    public static void MakeAppendOnly(this MigrationBuilder migrationBuilder, string schema, string table)
+    {
+        ArgumentNullException.ThrowIfNull(migrationBuilder);
+        SqlIdentifier.EnsureValid(schema);
+        SqlIdentifier.EnsureValid(table);
+
+        migrationBuilder.Sql($"""
+            CREATE OR REPLACE FUNCTION {schema}.reject_change() RETURNS trigger
+            LANGUAGE plpgsql SET search_path = '' AS $$
+            BEGIN
+                RAISE EXCEPTION '%.% is append-only: % is not allowed.', TG_TABLE_SCHEMA, TG_TABLE_NAME, TG_OP
+                    USING ERRCODE = 'restrict_violation';
+            END
+            $$;
+            """);
+        migrationBuilder.Sql($"""
+            CREATE TRIGGER append_only
+            BEFORE UPDATE OR DELETE OR TRUNCATE ON {schema}.{table}
+            FOR EACH STATEMENT EXECUTE FUNCTION {schema}.reject_change();
+            """);
+        migrationBuilder.Sql($"REVOKE UPDATE, DELETE, TRUNCATE ON {schema}.{table} FROM ew_app;");
     }
 
     /// <summary>

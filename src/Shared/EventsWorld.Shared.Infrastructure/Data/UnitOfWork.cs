@@ -127,7 +127,11 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable, IAsyncDisposable
         }
         catch
         {
-            await RollbackAsync(CancellationToken.None).ConfigureAwait(false);
+            // Disposing the transaction rolls back whatever is still open. Calling RollbackAsync
+            // would hide the real error when PostgreSQL rejects the commit itself (deferred
+            // triggers): by then the transaction is already rolled back and cannot be used.
+            await CleanupTransactionAsync().ConfigureAwait(false);
+            ClearPendingChanges();
             throw;
         }
     }
@@ -149,6 +153,11 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable, IAsyncDisposable
             }
         }
 
+        ClearPendingChanges();
+    }
+
+    private void ClearPendingChanges()
+    {
         foreach (var context in _enlistedContexts)
         {
             context.ChangeTracker.Clear();
