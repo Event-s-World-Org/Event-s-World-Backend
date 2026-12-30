@@ -1,4 +1,4 @@
--- Event's World · database verification (TS-003, ADR-0002 deployment checklist).
+-- Reunearme · database verification (TS-003, ADR-0002 deployment checklist).
 -- Run after `migrate`, in the Supabase SQL Editor or with psql. Returns ONE table:
 -- every row must show ok = true.
 

@@ -164,7 +164,7 @@ internal sealed class EmailTemplateRenderer : IEmailTemplateRenderer
                     }
                 }
 
-                return Result.Success("Tus enlaces personales de inscripción en Event's World");
+                return Result.Success("Tus enlaces personales de inscripción en Reunearme");
 
             default:
                 return Result.Failure<string>(

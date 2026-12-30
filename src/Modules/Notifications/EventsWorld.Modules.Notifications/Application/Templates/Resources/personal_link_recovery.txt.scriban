@@ -1,6 +1,6 @@
 Hola, {{ participant_name }}
 
-Solicitaste recuperar los enlaces personales de tus inscripciones activas en Event's World:
+Solicitaste recuperar los enlaces personales de tus inscripciones activas en Reunearme:
 {{ for item in registrations }}
 - {{ item.event_title }} (Código de inscripción: {{ item.registration_code }})
   Enlace personal: {{ item.personal_link }}

@@ -1,6 +1,6 @@
-# EventsWorld Backend
+# Reunearme Backend
 
-**EventsWorld** backend built with **.NET 10** following a **Modular Monolith** architecture, Domain-Driven Design (DDD) principles, and lightweight in-house CQRS abstractions (no MediatR or AutoMapper, per ADR-0003).
+**Reunearme** backend built with **.NET 10** following a **Modular Monolith** architecture, Domain-Driven Design (DDD) principles, and lightweight in-house CQRS abstractions (no MediatR or AutoMapper, per ADR-0003).
 
 ---
 
@@ -103,7 +103,7 @@ Set these in each environment (environment variables use `__`, e.g. `Cors__Allow
 | `Serilog:MinimumLevel` | `Information` (`Warning` for ASP.NET Core and EF Core) | The log levels. |
 | `Resend:Provider` | `Resend` (`Smtp` in development) | `Resend` in staging and production; `Smtp` (Mailpit) or `Development` (in-memory log) in local development only. |
 | `Resend:ApiKey` | none *(secret)* | The Resend API key (`re_...`), passed as a user secret or environment variable (`Resend__ApiKey`). Required on startup when `Resend:Provider` is `Resend`. |
-| `Resend:SenderEmail` / `Resend:SenderName` | `notificaciones@eventsworld.app` / `Event's World` | The verified sender address and display name. |
+| `Resend:SenderEmail` / `Resend:SenderName` | `notificaciones@eventsworld.app` / `Reunearme` | The verified sender address and display name. |
 | `Resend:SmtpHost` / `Resend:SmtpPort` | `localhost` / `1025` | The local SMTP catcher (Mailpit) used in development when `Resend:Provider` is `Smtp`. |
 | `Notifications:WorkerEnabled` | `true` (`false` in integration tests) | Enables or disables the background outbox and retention workers. |
 | `Notifications:OutboxIntervalSeconds` / `Notifications:BatchSize` | `5` s / `25` messages | Polling interval and batch size for the outbox worker. |

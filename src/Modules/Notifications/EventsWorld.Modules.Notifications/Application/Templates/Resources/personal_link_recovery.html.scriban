@@ -1,6 +1,6 @@
 <h2 style="margin: 0 0 16px; font-size: 23px; line-height: 1.25; color: #0E1B2A; font-weight: 700;">Hola, {{ participant_name }}</h2>
 <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.55; color: #3E5367;">
-    Solicitaste recuperar los enlaces personales de tus inscripciones activas en <strong style="color: #0E1B2A;">Event&#39;s World</strong>:
+    Solicitaste recuperar los enlaces personales de tus inscripciones activas en <strong style="color: #0E1B2A;">Reunearme</strong>:
 </p>
 {{ for item in registrations }}
 <div style="background-color: #EBF1F7; border: 1px solid #D3DEE9; border-radius: 12px; padding: 16px; margin: 16px 0;">
