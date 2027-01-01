@@ -216,13 +216,15 @@ Never run `db/local/*` on Supabase: those scripts only emulate Supabase locally.
 
 ### Append-only tables
 
-The ledger (`payments.ledger_accounts`, `ledger_transactions` and `ledger_entries`) only accepts new rows. PostgreSQL enforces it, whoever connects:
+The ledger (`payments.ledger_accounts`, `ledger_transactions` and `ledger_entries`) and the audit log (`audit.audit_log`) only accept new rows. PostgreSQL enforces it, whoever connects:
 
 * `ew_app` has no `UPDATE` or `DELETE` permission, and a trigger rejects both (and `TRUNCATE`) even for the owner of the tables. **Never try to fix a row by hand:** a mistake is corrected with a reversal.
 * When a transaction is committed, its entries must sum to zero and match the currency, event and registration they belong to. Nobody can add entries to it later.
 * A payment can be approved once, an approval can be reverted once, and a reversal needs a reason and the exact opposite amounts.
 
 To record money, a use case in the Payments module calls `ILedger.RecordAsync(...)` with `LedgerTransaction.PaymentApproved(...)` or `LedgerTransaction.Reversal(...)`, and then `IUnitOfWork.CommitAsync()`. Other modules read balances with `IPaymentsModule`. Balances are always computed from the entries.
+
+To record a sensitive action, any module injects `IAuditLog` (`Audit.Contracts`) and calls `Record(action, entity, before, after, reason)` before `IUnitOfWork.CommitAsync()`. Payloads are sanitized to strip secrets and file storage keys; the actor is resolved from `ICurrentUser`, the participant token or `system`.
 
 For another append-only table, call `migrationBuilder.MakeAppendOnly(schema, table)` in the migration that creates it, and add the table to `db/checks/verify-database.sql`.
 
