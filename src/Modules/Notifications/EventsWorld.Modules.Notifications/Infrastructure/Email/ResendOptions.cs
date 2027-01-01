@@ -12,7 +12,7 @@ internal sealed class ResendOptions
     public string SenderEmail { get; set; } = "notificaciones@eventsworld.app";
 
     /// <summary>From display name.</summary>
-    public string SenderName { get; set; } = "Event's World";
+    public string SenderName { get; set; } = "Reunearme";
 
     /// <summary>Delivery provider: <c>Resend</c> (production default), <c>Smtp</c> (Mailpit in development), or <c>Development</c> (in-memory/log).</summary>
     public string Provider { get; set; } = "Resend";

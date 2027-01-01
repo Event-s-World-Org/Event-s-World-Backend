@@ -6,7 +6,7 @@ using EventsWorld.Modules.Files.Domain;
 namespace EventsWorld.Modules.Files.Infrastructure.Storage;
 
 /// <summary>
-/// In-memory <see cref="IFileStorage"/> for local development without MinIO/R2 and for automated tests.
+/// In-memory <see cref="IFileStorage"/> for local development without an S3 server and for automated tests.
 /// </summary>
 internal sealed class InMemoryFileStorage : IFileStorage
 {

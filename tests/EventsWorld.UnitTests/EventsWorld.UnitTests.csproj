@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\src\Shared\EventsWorld.Shared.Infrastructure\EventsWorld.Shared.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Modules\Notifications\EventsWorld.Modules.Notifications\EventsWorld.Modules.Notifications.csproj" />
     <ProjectReference Include="..\..\src\Modules\Files\EventsWorld.Modules.Files\EventsWorld.Modules.Files.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Payments\EventsWorld.Modules.Payments\EventsWorld.Modules.Payments.csproj" />
   </ItemGroup>
 
 </Project>

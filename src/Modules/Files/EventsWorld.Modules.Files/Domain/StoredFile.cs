@@ -21,7 +21,8 @@ internal sealed class StoredFile : Entity<Guid>
         string contentType,
         long sizeBytes,
         string sha256,
-        Guid? uploaderId,
+        Guid? uploadedByUserId,
+        Guid? uploadedByRegistrationId,
         DateTimeOffset createdAt,
         DateTimeOffset? retainUntil)
         : base(id)
@@ -32,7 +33,8 @@ internal sealed class StoredFile : Entity<Guid>
         ContentType = contentType;
         SizeBytes = sizeBytes;
         Sha256 = sha256;
-        UploaderId = uploaderId;
+        UploadedByUserId = uploadedByUserId;
+        UploadedByRegistrationId = uploadedByRegistrationId;
         CreatedAt = createdAt;
         RetainUntil = retainUntil;
     }
@@ -50,7 +52,10 @@ internal sealed class StoredFile : Entity<Guid>
 
     public string Sha256 { get; private set; } = string.Empty;
 
-    public Guid? UploaderId { get; private set; }
+    public Guid? UploadedByUserId { get; private set; }
+
+    /// <summary>Set when a participant uploads the file: participants have no user account.</summary>
+    public Guid? UploadedByRegistrationId { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
 
@@ -67,7 +72,8 @@ internal sealed class StoredFile : Entity<Guid>
         string contentType,
         long sizeBytes,
         string sha256,
-        Guid? uploaderId,
+        Guid? uploadedByUserId,
+        Guid? uploadedByRegistrationId,
         DateTimeOffset createdAt,
         DateTimeOffset? retainUntil)
     {
@@ -77,6 +83,12 @@ internal sealed class StoredFile : Entity<Guid>
         ArgumentException.ThrowIfNullOrWhiteSpace(sha256);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sizeBytes);
 
+        if (uploadedByUserId is not null && uploadedByRegistrationId is not null)
+        {
+            throw new ArgumentException(
+                "A file is uploaded by a user or by a participant, not both.", nameof(uploadedByRegistrationId));
+        }
+
         return new StoredFile(
             Guid.CreateVersion7(),
             bucket,
@@ -85,7 +97,8 @@ internal sealed class StoredFile : Entity<Guid>
             contentType,
             sizeBytes,
             sha256,
-            uploaderId,
+            uploadedByUserId,
+            uploadedByRegistrationId,
             createdAt,
             retainUntil);
     }
@@ -99,5 +112,5 @@ internal sealed class StoredFile : Entity<Guid>
     }
 
     public StoredFileDto ToDto() =>
-        new(Id, Purpose, ContentType, SizeBytes, Sha256, UploaderId, CreatedAt, RetainUntil, DeletedAt);
+        new(Id, Purpose, ContentType, SizeBytes, Sha256, UploadedByUserId, UploadedByRegistrationId, CreatedAt, RetainUntil, DeletedAt);
 }

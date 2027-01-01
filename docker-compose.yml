@@ -33,20 +33,49 @@ services:
       - "${EW_MAILPIT_SMTP_PORT:-1025}:1025"
       - "${EW_MAILPIT_UI_PORT:-8025}:8025"
 
-  minio:
-    image: minio/minio:latest
-    container_name: eventsworld-minio
+  # Optional S3-compatible storage, to open uploaded files in the browser (the default in-memory
+  # storage only simulates URLs): docker compose --profile storage up -d   (see README)
+  storage:
+    image: versity/versitygw:v1.12.0
+    container_name: eventsworld-storage
     profiles: ["storage"]
-    command: server /data --console-address ":9001"
+    entrypoint: ["sh", "-c"]
+    command:
+      - >-
+        mkdir -p /data/files/ew-public-local /data/files/ew-private-local /data/meta &&
+        exec versitygw --region auto --port :7070 posix --sidecar /data/meta /data/files
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      ROOT_ACCESS_KEY: ${EW_STORAGE_ACCESS_KEY:-ewlocal}
+      ROOT_SECRET_KEY: ${EW_STORAGE_SECRET_KEY:-ewlocalsecret}
     ports:
-      - "${EW_MINIO_PORT:-9000}:9000"
-      - "${EW_MINIO_CONSOLE_PORT:-9001}:9001"
+      - "${EW_STORAGE_PORT:-7070}:7070"
     volumes:
-      - eventsworld-minio:/data
+      - eventsworld-storage:/data
+
+  # Runs once: lets anyone read the public bucket, like the CDN does. The private one stays closed.
+  storage-setup:
+    image: curlimages/curl:8.16.0
+    profiles: ["storage"]
+    depends_on:
+      - storage
+    restart: on-failure:5
+    command:
+      - --silent
+      - --show-error
+      - --fail
+      - --retry
+      - "10"
+      - --retry-connrefused
+      - --aws-sigv4
+      - aws:amz:auto:s3
+      - --user
+      - ${EW_STORAGE_ACCESS_KEY:-ewlocal}:${EW_STORAGE_SECRET_KEY:-ewlocalsecret}
+      - --request
+      - PUT
+      - --data
+      - '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":"*","Action":"s3:GetObject","Resource":"arn:aws:s3:::ew-public-local/*"}]}'
+      - http://storage:7070/ew-public-local?policy
 
 volumes:
   eventsworld-db:
-  eventsworld-minio:
+  eventsworld-storage:

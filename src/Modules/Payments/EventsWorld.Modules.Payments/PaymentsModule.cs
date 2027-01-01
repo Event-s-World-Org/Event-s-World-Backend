@@ -1,3 +1,5 @@
+using EventsWorld.Modules.Payments.Application;
+using EventsWorld.Modules.Payments.Contracts;
 using EventsWorld.Modules.Payments.Infrastructure.Persistence;
 using EventsWorld.Shared.Infrastructure.Persistence;
 using Microsoft.Extensions.Configuration;
@@ -15,6 +17,9 @@ public static class PaymentsModule
         ArgumentNullException.ThrowIfNull(configuration);
 
         services.AddModuleDbContext<PaymentsDbContext>(PaymentsDbContext.Schema);
+
+        services.AddScoped<ILedger, Ledger>();
+        services.AddScoped<IPaymentsModule, PaymentsService>();
 
         return services;
     }

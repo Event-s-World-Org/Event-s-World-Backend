@@ -33,7 +33,7 @@ public sealed class ResendEmailSenderTests
         {
             ApiKey = "re_secret_123",
             SenderEmail = "notificaciones@eventsworld.app",
-            SenderName = "Event's World",
+            SenderName = "Reunearme",
             Provider = "Resend"
         });
 

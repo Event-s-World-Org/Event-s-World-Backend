@@ -20,6 +20,8 @@ public interface IFilesModule
     /// <summary>
     /// Returns a 5-minute signed URL for private objects (to be served with
     /// <c>Cache-Control: private, no-store</c>) or the public CDN URL for event covers.
+    /// It does not check who is asking: the caller must first authorize the user or participant
+    /// for the event or registration the file belongs to.
     /// </summary>
     Task<Result<FileAccessUrl>> GetSignedUrlAsync(
         Guid fileId,

@@ -9,7 +9,8 @@ public sealed record StoredFileDto(
     string ContentType,
     long SizeBytes,
     string Sha256,
-    Guid? UploaderId,
+    Guid? UploadedByUserId,
+    Guid? UploadedByRegistrationId,
     DateTimeOffset CreatedAt,
     DateTimeOffset? RetainUntil,
     DateTimeOffset? DeletedAt);

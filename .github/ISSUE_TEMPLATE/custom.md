@@ -1,6 +1,6 @@
 ---
 name: Custom issue template
-about: New Features template for Event'sWorld
+about: New Features template for Reunearme
 title: "[US-001] Description of user history"
 labels: enhancement, Frontend
 assignees: ''
