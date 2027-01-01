@@ -4,7 +4,7 @@ using EventsWorld.Modules.Files.Domain;
 namespace EventsWorld.Modules.Files.Application;
 
 /// <summary>
-/// Port for object storage operations (Cloudflare R2 in production, S3 emulator in dev, InMemory in tests).
+/// Port for object storage operations (Cloudflare R2 in production, an S3-compatible server or InMemory in dev, InMemory in tests).
 /// </summary>
 internal interface IFileStorage
 {

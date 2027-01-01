@@ -97,7 +97,7 @@ public sealed class FilesModuleTests(PostgresFixture database)
         Assert.NotNull(metadata.Value.DeletedAt);
         Assert.Equal(expiredUpload.Value.Sha256, metadata.Value.Sha256);
 
-        // Deleted fileS can no longer generate a signed URL.
+        // Deleted files can no longer generate a signed URL.
         var deletedUrl = await filesModule.GetSignedUrlAsync(expiredUpload.Value.Id);
         Assert.True(deletedUrl.IsFailure);
         Assert.Equal("files.deleted", deletedUrl.Error.Code);

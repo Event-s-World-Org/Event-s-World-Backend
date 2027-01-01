@@ -77,7 +77,7 @@ public static class ServiceCollectionExtensions
         if (app.Environment.IsDevelopment())
         {
             app.MapOpenApi().AllowAnonymous();
-            app.MapScalarApiReference(options => options.WithTitle("Event's World API")).AllowAnonymous();
+            app.MapScalarApiReference(options => options.WithTitle("Reunearme API")).AllowAnonymous();
         }
 
         app.UseCors(NetworkExtensions.CorsPolicyName);

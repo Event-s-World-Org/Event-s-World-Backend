@@ -1,6 +1,6 @@
-# EventsWorld Backend
+# Reunearme Backend
 
-**EventsWorld** backend built with **.NET 10** following a **Modular Monolith** architecture, Domain-Driven Design (DDD) principles, and lightweight in-house CQRS abstractions (no MediatR or AutoMapper, per ADR-0003).
+**Reunearme** backend built with **.NET 10** following a **Modular Monolith** architecture, Domain-Driven Design (DDD) principles, and lightweight in-house CQRS abstractions (no MediatR or AutoMapper, per ADR-0003).
 
 ---
 
@@ -103,8 +103,14 @@ Set these in each environment (environment variables use `__`, e.g. `Cors__Allow
 | `Serilog:MinimumLevel` | `Information` (`Warning` for ASP.NET Core and EF Core) | The log levels. |
 | `Resend:Provider` | `Resend` (`Smtp` in development) | `Resend` in staging and production; `Smtp` (Mailpit) or `Development` (in-memory log) in local development only. |
 | `Resend:ApiKey` | none *(secret)* | The Resend API key (`re_...`), passed as a user secret or environment variable (`Resend__ApiKey`). Required on startup when `Resend:Provider` is `Resend`. |
-| `Resend:SenderEmail` / `Resend:SenderName` | `notificaciones@eventsworld.app` / `Event's World` | The verified sender address and display name. |
+| `Resend:SenderEmail` / `Resend:SenderName` | `notificaciones@eventsworld.app` / `Reunearme` | The verified sender address and display name. |
 | `Resend:SmtpHost` / `Resend:SmtpPort` | `localhost` / `1025` | The local SMTP catcher (Mailpit) used in development when `Resend:Provider` is `Smtp`. |
+| `Files:R2:Provider` | `R2` (`InMemory` in development) | `R2` in staging and production, where the API does not start until the six keys below are set. `InMemory` keeps files in memory and only simulates their URLs. |
+| `Files:R2:ServiceUrl` | none | `https://<account-id>.r2.cloudflarestorage.com`. |
+| `Files:R2:AccessKeyId` / `Files:R2:SecretAccessKey` | none *(secret)* | The R2 API token, limited to the two buckets. |
+| `Files:R2:PublicBucket` / `Files:R2:PrivateBucket` | none | Two different buckets: event covers go to the public one; payment QRs, vouchers and refund proofs to the private one. |
+| `Files:R2:PublicCdnBaseUrl` | none | The custom domain of the public bucket. |
+| `Files:R2:RetentionJobEnabled` | `true` | Runs the daily job that deletes the private files whose retention period has ended. |
 | `Notifications:WorkerEnabled` | `true` (`false` in integration tests) | Enables or disables the background outbox and retention workers. |
 | `Notifications:OutboxIntervalSeconds` / `Notifications:BatchSize` | `5` s / `25` messages | Polling interval and batch size for the outbox worker. |
 | `Notifications:MaxAttempts` / `Notifications:RetentionDays` | `30` attempts / `90` days | Maximum delivery attempts (covering > 24 hours with hourly retries after the fifth attempt) and retention window for processed outbox and email log rows. |
@@ -208,13 +214,57 @@ The init scripts only run on an empty volume. To start over: `docker compose dow
 
 Never run `db/local/*` on Supabase: those scripts only emulate Supabase locally.
 
+### Append-only tables
+
+The ledger (`payments.ledger_accounts`, `ledger_transactions` and `ledger_entries`) only accepts new rows. PostgreSQL enforces it, whoever connects:
+
+* `ew_app` has no `UPDATE` or `DELETE` permission, and a trigger rejects both (and `TRUNCATE`) even for the owner of the tables. **Never try to fix a row by hand:** a mistake is corrected with a reversal.
+* When a transaction is committed, its entries must sum to zero and match the currency, event and registration they belong to. Nobody can add entries to it later.
+* A payment can be approved once, an approval can be reverted once, and a reversal needs a reason and the exact opposite amounts.
+
+To record money, a use case in the Payments module calls `ILedger.RecordAsync(...)` with `LedgerTransaction.PaymentApproved(...)` or `LedgerTransaction.Reversal(...)`, and then `IUnitOfWork.CommitAsync()`. Other modules read balances with `IPaymentsModule`. Balances are always computed from the entries.
+
+For another append-only table, call `migrationBuilder.MakeAppendOnly(schema, table)` in the migration that creates it, and add the table to `db/checks/verify-database.sql`.
+
 ### Deployment checklist (every environment, every release)
 
-ADR-0002 requires a manual check besides the integration tests, because exposing a schema through the Data API by mistake would publish data. After `migrate`, run `db/checks/verify-database.sql` in the Supabase SQL Editor (or with `psql`). It returns a single table and **every row must show `ok = true`**: schemas owned by `ew_migrator`, one history table per module, no access for `anon`/`authenticated`, data access but no DDL for `ew_app`, an empty `public` schema and both extensions installed.
+ADR-0002 requires a manual check besides the integration tests, because exposing a schema through the Data API by mistake would publish data. After `migrate`, run `db/checks/verify-database.sql` in the Supabase SQL Editor (or with `psql`). It returns a single table and **every row must show `ok = true`**: schemas owned by `ew_migrator`, one history table per module, no access for `anon`/`authenticated`, data access but no DDL for `ew_app`, a ledger that only accepts new rows, an empty `public` schema and both extensions installed.
 
 The SQL Editor only shows the result of the last statement, which is why the checks are a single query.
 
 Also confirm in **Integrations → Data API** that the Data API is off or that none of our schemas is listed in *Exposed schemas*.
+
+---
+
+## File Storage (Cloudflare R2)
+
+Modules store and read files through `IFilesModule`. Uploads are limited to 5 MB and checked by their real content (JPG or PNG; also PDF for vouchers and refund proofs). Private files open only with a signed URL that lasts 5 minutes. `IFilesModule` does not check who is asking: authorize the user or participant first.
+
+### Local development
+
+Nothing to set up: files stay in memory and their URLs are simulated. To open the images in the browser, start the local S3 server, which comes with both buckets:
+
+```bash
+docker compose --profile storage up -d
+
+dotnet user-secrets --project src/Bootstrapper/EventsWorld.Api set "Files:R2:Provider" "R2"
+dotnet user-secrets --project src/Bootstrapper/EventsWorld.Api set "Files:R2:ServiceUrl" "http://localhost:7070"
+dotnet user-secrets --project src/Bootstrapper/EventsWorld.Api set "Files:R2:AccessKeyId" "ewlocal"
+dotnet user-secrets --project src/Bootstrapper/EventsWorld.Api set "Files:R2:SecretAccessKey" "ewlocalsecret"
+dotnet user-secrets --project src/Bootstrapper/EventsWorld.Api set "Files:R2:PublicBucket" "ew-public-local"
+dotnet user-secrets --project src/Bootstrapper/EventsWorld.Api set "Files:R2:PrivateBucket" "ew-private-local"
+dotnet user-secrets --project src/Bootstrapper/EventsWorld.Api set "Files:R2:PublicCdnBaseUrl" "http://localhost:7070/ew-public-local"
+```
+
+To go back to memory: `dotnet user-secrets --project src/Bootstrapper/EventsWorld.Api remove "Files:R2:Provider"`.
+
+### Setting up Cloudflare R2 (once per environment)
+
+1. Enable R2 in the Cloudflare account and create two buckets, one public and one private.
+2. **Public bucket:** *Settings → Custom Domains → Add*. The domain must belong to the same Cloudflare account. The `r2.dev` address is only for testing.
+3. **Private bucket:** do not enable any public access. In *Settings → Object Lifecycle Rules*, add one rule for the prefix `vouchers/` and another for `refund-proofs/` that delete objects after **1860 days**. The API deletes them after 5 years; the rules are a safety net and must not run earlier.
+4. *R2 → API Tokens → Manage*: create a token with **Object Read & Write** permission, limited to those two buckets. The secret is shown only once.
+5. Set the `Files__R2__*` variables in the hosting environment (see [Configuration per Environment](#configuration-per-environment)). `/health/ready` returns 503 if either bucket cannot be reached.
 
 ---
 
@@ -238,7 +288,8 @@ dotnet test EventsWorld.slnx --no-build
 * **`EventsWorld.IntegrationTests`**: Boots the full application host in memory (`ApiFactory`, which adds test-only endpoints under `/test` in each route group) and checks:
   * the request pipeline: ProblemDetails, validation, rate limiting, CORS, security headers, correlation IDs, OpenAPI and Scalar, and that the real Serilog output never contains emails, tokens or personal data;
   * authentication and authorization with a local signing key and a fake JWKS (no Supabase needed): 401 without a valid token, participant tokens limited to their registration, event roles, Super Admin, suspended accounts, and the list of anonymous endpoints;
-  * the database setup against a real PostgreSQL 17 started with Testcontainers: schemas, history tables, extensions, the `anon`/`authenticated` lockout, `ew_app` without DDL, the pooler settings and `/health/ready`. **Docker must be running.**
+  * the database setup against a real PostgreSQL 17 started with Testcontainers: schemas, history tables, extensions, the `anon`/`authenticated` lockout, `ew_app` without DDL, the pooler settings and `/health/ready`;
+  * the ledger rules, written as plain SQL and with simultaneous requests, and the file storage against a local S3 server. **Docker must be running.**
 
 ---
 

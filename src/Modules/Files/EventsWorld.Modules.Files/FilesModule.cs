@@ -42,6 +42,7 @@ public static class FilesModule
         services.AddSingleton<FilesRetentionJob>();
         services.AddHostedService(sp => sp.GetRequiredService<FilesRetentionJob>());
 
+        services.AddSingleton<R2HealthCheck>();
         services.AddHealthChecks()
             .AddCheck<R2HealthCheck>(
                 R2HealthCheck.CheckName,

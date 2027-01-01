@@ -20,6 +20,7 @@ internal sealed partial class R2FileStorage : IFileStorage, IDisposable
 
     private readonly AmazonS3Client _client;
     private readonly string _cdnBaseUrl;
+    private readonly bool _isHttps;
     private readonly ILogger<R2FileStorage> _logger;
 
     public R2FileStorage(IOptions<R2Options> options, ILogger<R2FileStorage> logger)
@@ -31,6 +32,7 @@ internal sealed partial class R2FileStorage : IFileStorage, IDisposable
         PublicBucketName = config.PublicBucket;
         PrivateBucketName = config.PrivateBucket;
         _cdnBaseUrl = config.PublicCdnBaseUrl.TrimEnd('/');
+        _isHttps = new Uri(config.ServiceUrl!).Scheme == Uri.UriSchemeHttps;
 
         var credentials = new BasicAWSCredentials(config.AccessKeyId, config.SecretAccessKey);
         var s3Config = new AmazonS3Config
@@ -67,7 +69,9 @@ internal sealed partial class R2FileStorage : IFileStorage, IDisposable
             InputStream = content,
             ContentType = contentType,
             AutoCloseStream = false,
-            DisablePayloadSigning = true,
+            // R2 does not support the SDK's streaming signature, and the SDK only allows unsigned
+            // payloads over HTTPS. A local S3 server on plain HTTP gets a signed payload instead.
+            DisablePayloadSigning = _isHttps,
             Headers =
             {
                 ContentLength = contentLength,
@@ -112,6 +116,7 @@ internal sealed partial class R2FileStorage : IFileStorage, IDisposable
             BucketName = PrivateBucketName,
             Key = objectKey,
             Verb = HttpVerb.GET,
+            Protocol = _isHttps ? Protocol.HTTPS : Protocol.HTTP,
             Expires = expiresAt.UtcDateTime,
             ResponseHeaderOverrides = new ResponseHeaderOverrides
             {

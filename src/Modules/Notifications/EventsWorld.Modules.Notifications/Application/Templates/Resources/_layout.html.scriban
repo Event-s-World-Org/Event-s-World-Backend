@@ -26,7 +26,7 @@
                 <table role="presentation" class="ew-container" border="0" cellpadding="0" cellspacing="0" width="100%" bgcolor="#FFFFFF" style="max-width: 580px; background-color: #FFFFFF; border-radius: 18px; border: 1px solid #D3DEE9; overflow: hidden;">
                     <tr>
                         <td class="ew-header" bgcolor="#0B63B6" style="padding: 24px 32px; background-color: #0B63B6; background-image: linear-gradient(135deg, #0B63B6 0%, #09528F 100%); text-align: left;">
-                            <span style="font-size: 20px; font-weight: 700; color: #FFFFFF; letter-spacing: 0.4px; text-decoration: none;">Event&#39;s World</span>
+                            <span style="font-size: 20px; font-weight: 700; color: #FFFFFF; letter-spacing: 0.4px; text-decoration: none;">Reunearme</span>
                         </td>
                     </tr>
                     <tr>
@@ -37,10 +37,10 @@
                     <tr>
                         <td class="ew-footer" bgcolor="#EBF1F7" style="padding: 24px 32px; background-color: #EBF1F7; border-top: 1px solid #D3DEE9; text-align: center;">
                             <p style="margin: 0 0 8px; font-size: 12px; color: #3E5367; line-height: 1.5;">
-                                Este es un correo automático enviado por Event&#39;s World. Por favor, no respondas directamente a este mensaje.
+                                Este es un correo automático enviado por Reunearme. Por favor, no respondas directamente a este mensaje.
                             </p>
                             <p style="margin: 0; font-size: 12px; color: #3E5367;">
-                                &copy; {{ year }} Event&#39;s World. Todos los derechos reservados.
+                                &copy; {{ year }} Reunearme. Todos los derechos reservados.
                             </p>
                         </td>
                     </tr>

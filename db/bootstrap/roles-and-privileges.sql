@@ -1,4 +1,4 @@
--- Event's World · database bootstrap (TS-003, ADR-0002, database.md §5–6).
+-- Reunearme · database bootstrap (TS-003, ADR-0002, database.md §5–6).
 --
 -- Run ONCE per database as an administrator (Supabase: SQL Editor as `postgres`).
 -- It is idempotent, so running it again is safe. It creates the two application roles and the
