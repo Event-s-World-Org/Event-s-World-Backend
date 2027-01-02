@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Net;
 using EventsWorld.Shared.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore.Migrations;
