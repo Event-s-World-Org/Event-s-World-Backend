@@ -4,6 +4,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EventsWorld.IntegrationTests.Infrastructure;
@@ -18,6 +19,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 {
     private readonly Dictionary<string, string?> _settings = new(StringComparer.OrdinalIgnoreCase)
     {
+        ["ConnectionStrings:Database"] = "",
+        ["ConnectionStrings:Migrations"] = "",
         ["Notifications:WorkerEnabled"] = "false",
         ["Resend:Provider"] = "Development",
         ["Files:R2:Provider"] = "InMemory",
@@ -41,6 +44,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         {
             builder.UseSetting(key, value);
         }
+
+        // Prevent local user-secrets (loaded in Development) from leaking into integration tests.
+        builder.ConfigureAppConfiguration((_, config) =>
+            config.AddInMemoryCollection(_settings));
 
         builder.ConfigureTestServices(services =>
         {

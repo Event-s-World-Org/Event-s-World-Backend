@@ -11,8 +11,14 @@
 
   <ItemGroup>
     <ProjectReference Include="..\EventsWorld.Modules.Audit.Contracts\EventsWorld.Modules.Audit.Contracts.csproj" />
+    <ProjectReference Include="..\..\Accounts\EventsWorld.Modules.Accounts.Contracts\EventsWorld.Modules.Accounts.Contracts.csproj" />
     <ProjectReference Include="..\..\..\Shared\EventsWorld.Shared.Infrastructure\EventsWorld.Shared.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\Shared\EventsWorld.Shared.Kernel\EventsWorld.Shared.Kernel.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="EventsWorld.UnitTests" />
+    <InternalsVisibleTo Include="EventsWorld.IntegrationTests" />
   </ItemGroup>
 
 </Project>

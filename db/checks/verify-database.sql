@@ -9,7 +9,7 @@ WITH module_schemas AS (
                         'files', 'notifications', 'audit', 'legal')
 ),
 append_only_tables (name) AS (
-    VALUES ('payments.ledger_accounts'), ('payments.ledger_transactions'), ('payments.ledger_entries')
+    VALUES ('payments.ledger_accounts'), ('payments.ledger_transactions'), ('payments.ledger_entries'), ('audit.audit_log')
 ),
 checks (step, check_name, expected, actual) AS (
     SELECT 1, 'Module schemas owned by ew_migrator', 8,
@@ -40,7 +40,7 @@ checks (step, check_name, expected, actual) AS (
     SELECT 7, 'Extensions citext and pg_trgm', 2,
            (SELECT count(*) FROM pg_extension WHERE extname IN ('citext', 'pg_trgm'))
     UNION ALL
-    SELECT 8, 'Append-only tables with their trigger enabled', 3,
+    SELECT 8, 'Append-only tables with their trigger enabled', 4,
            (SELECT count(*) FROM append_only_tables a
             JOIN pg_trigger t ON t.tgrelid = to_regclass(a.name)
             WHERE t.tgname = 'append_only' AND t.tgenabled = 'O')
